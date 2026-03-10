@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Book Pipeline - Batch Uploader</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 800px;
+      width: 100%;
+      padding: 40px;
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 32px;
+      text-align: center;
+    }
+    
+    .subtitle {
+      color: #666;
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+    
+    .upload-area {
+      border: 3px dashed #667eea;
+      border-radius: 15px;
+      padding: 60px 20px;
+      text-align: center;
+      background: #f8f9ff;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      margin-bottom: 30px;
+    }
+    
+    .upload-area:hover {
+      background: #f0f2ff;
+      border-color: #764ba2;
+    }
+    
+    .upload-area.dragover {
+      background: #e8ebff;
+      border-color: #764ba2;
+      transform: scale(1.02);
+    }
+    
+    .upload-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+    
+    .upload-text {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    
+    .upload-hint {
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .file-input {
+      display: none;
+    }
+    
+    .file-list {
+      margin-top: 30px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .file-item {
+      background: #f8f9ff;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+    }
+    
+    .file-item:hover {
+      background: #f0f2ff;
+    }
+    
+    .file-info {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+    
+    .file-icon {
+      font-size: 24px;
+      margin-right: 15px;
+    }
+    
+    .file-details {
+      flex: 1;
+    }
+    
+    .file-name {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    
+    .file-size {
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .file-status {
+      margin-left: 15px;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .status-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .status-uploading {
+      background: #cfe2ff;
+      color: #084298;
+    }
+    
+    .status-success {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+    
+    .status-error {
+      background: #f8d7da;
+      color: #842029;
+    }
+    
+    .remove-btn {
+      background: #ff4757;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      margin-left: 10px;
+    }
+    
+    .remove-btn:hover {
+      background: #ff3742;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .btn-secondary {
+      background: #f8f9ff;
+      color: #667eea;
+      border: 2px solid #667eea;
+    }
+    
+    .btn-secondary:hover {
+      background: #f0f2ff;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #e9ecef;
+      border-radius: 3px;
+      margin-top: 20px;
+      overflow: hidden;
+      display: none;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    
+    .status-message {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+    }
+    
+    .status-success-msg {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+    
+    .status-error-msg {
+      background: #f8d7da;
+      color: #842029;
+    }
+    
+    .stats {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 2px solid #f0f0f0;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #667eea;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📚 E-Book Pipeline</h1>
+    <p class="subtitle">Batch Upload Images for Automated E-Book Creation</p>
+    
+    <div class="upload-area" id="uploadArea">
+      <div class="upload-icon">📤</div>
+      <div class="upload-text">Drag & Drop Images Here</div>
+      <div class="upload-hint">or click to browse • Supports JPEG, PNG, WebP</div>
+      <input type="file" id="fileInput" class="file-input" multiple accept="image/jpeg,image/png,image/webp">
+    </div>
+    
+    <div class="file-list" id="fileList"></div>
+    
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    
+    <div class="status-message" id="statusMessage"></div>
+    
+    <div class="actions">
+      <button class="btn btn-primary" id="uploadBtn" disabled>Upload All Files</button>
+      <button class="btn btn-secondary" id="clearBtn">Clear All</button>
+    </div>
+    
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-value" id="totalFiles">0</div>
+        <div class="stat-label">Files Selected</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="uploadedFiles">0</div>
+        <div class="stat-label">Uploaded</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="totalSize">0 MB</div>
+        <div class="stat-label">Total Size</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let files = [];
+    let uploadedCount = 0;
+    
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const statusMessage = document.getElementById('statusMessage');
+    
+    // Update stats
+    function updateStats() {
+      document.getElementById('totalFiles').textContent = files.length;
+      document.getElementById('uploadedFiles').textContent = uploadedCount;
+      
+      const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+      document.getElementById('totalSize').textContent = (totalSize / 1024 / 1024).toFixed(2) + ' MB';
+    }
+    
+    // Format file size
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+      return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+    }
+    
+    // Get file icon
+    function getFileIcon(file) {
+      if (file.type.includes('image')) return '🖼️';
+      return '📄';
+    }
+    
+    // Render file list
+    function renderFileList() {
+      fileList.innerHTML = '';
+      files.forEach((file, index) => {
+        const fileItem = document.createElement('div');
+        fileItem.className = 'file-item';
+        fileItem.innerHTML = `
+          <div class="file-info">
+            <div class="file-icon">${getFileIcon(file)}</div>
+            <div class="file-details">
+              <div class="file-name">${file.name}</div>
+              <div class="file-size">${formatSize(file.size)}</div>
+            </div>
+          </div>
+          <div class="file-status status-pending" id="status-${index}">Pending</div>
+          <button class="remove-btn" onclick="removeFile(${index})">Remove</button>
+        `;
+        fileList.appendChild(fileItem);
+      });
+      
+      uploadBtn.disabled = files.length === 0;
+      updateStats();
+    }
+    
+    // Remove file
+    window.removeFile = function(index) {
+      files.splice(index, 1);
+      renderFileList();
+    };
+    
+    // Add files
+    function addFiles(newFiles) {
+      Array.from(newFiles).forEach(file => {
+        if (file.type.startsWith('image/')) {
+          files.push(file);
+        }
+      });
+      renderFileList();
+    }
+    
+    // Drag and drop
+    uploadArea.addEventListener('click', () => fileInput.click());
+    
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove('dragover');
+      addFiles(e.dataTransfer.files);
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+      addFiles(e.target.files);
+    });
+    
+    // Upload files
+    uploadBtn.addEventListener('click', async () => {
+      if (files.length === 0) return;
+      
+      uploadBtn.disabled = true;
+      progressBar.style.display = 'block';
+      statusMessage.style.display = 'none';
+      uploadedCount = 0;
+      
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const statusEl = document.getElementById(`status-${i}`);
+        
+        try {
+          statusEl.textContent = 'Uploading...';
+          statusEl.className = 'file-status status-uploading';
+          
+          // Convert file to base64
+          const reader = new FileReader();
+          const fileData = await new Promise((resolve, reject) => {
+            reader.onload = (e) => resolve(e.target.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          
+          // Extract base64 data (remove data:image/...;base64, prefix)
+          const base64Data = fileData.split(',')[1];
+          
+          // Use google.script.run for direct server-side call (handles auth automatically)
+          const result = await new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler(resolve)
+              .withFailureHandler(reject)
+              .uploadFileToUploadsFolder(file.name, base64Data, file.type);
+          });
+          
+          if (result.success) {
+            statusEl.textContent = 'Uploaded ✓';
+            statusEl.className = 'file-status status-success';
+            uploadedCount++;
+          } else {
+            statusEl.textContent = 'Error ✗';
+            statusEl.className = 'file-status status-error';
+            throw new Error(result.error || 'Upload failed');
+          }
+          
+          progressFill.style.width = ((i + 1) / files.length * 100) + '%';
+        } catch (error) {
+          statusEl.textContent = 'Error ✗';
+          statusEl.className = 'file-status status-error';
+          console.error('Upload error:', error);
+        }
+      }
+      
+      progressBar.style.display = 'none';
+      uploadBtn.disabled = false;
+      
+      if (uploadedCount === files.length) {
+        statusMessage.textContent = `✅ Successfully uploaded ${uploadedCount} file(s)! They will be processed automatically.`;
+        statusMessage.className = 'status-message status-success-msg';
+        statusMessage.style.display = 'block';
+        
+        // Clear files after successful upload
+        setTimeout(() => {
+          files = [];
+          uploadedCount = 0;
+          renderFileList();
+          statusMessage.style.display = 'none';
+        }, 3000);
+      } else {
+        statusMessage.textContent = `⚠️ Uploaded ${uploadedCount} of ${files.length} files. Some files failed to upload.`;
+        statusMessage.className = 'status-message status-error-msg';
+        statusMessage.style.display = 'block';
+      }
+      
+      updateStats();
+    });
+    
+    // Clear all
+    clearBtn.addEventListener('click', () => {
+      files = [];
+      uploadedCount = 0;
+      renderFileList();
+      statusMessage.style.display = 'none';
+    });
+    
+    // Initialize
+    updateStats();
+  </script>
+</body>
+</html>

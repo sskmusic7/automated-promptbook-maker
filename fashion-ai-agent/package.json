@@ -1,0 +1,45 @@
+{
+  "name": "fashion-ai-agent",
+  "version": "1.0.0",
+  "description": "Standalone AI agent for fashion image analysis and generation - combines Drip Ripper and Nano Banana image generation",
+  "main": "index.js",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "require": "./index.cjs"
+    },
+    "./browser": "./browser.js"
+  },
+  "scripts": {
+    "test": "node test.js",
+    "build": "node build.js"
+  },
+  "keywords": [
+    "fashion",
+    "ai",
+    "image-generation",
+    "vision-ai",
+    "claude",
+    "gemini",
+    "openai",
+    "drip-ripper",
+    "image-analysis"
+  ],
+  "author": "Big Mitch / Playbook MPR",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0",
+    "@google/generative-ai": "^0.21.0",
+    "openai": "^4.67.0"
+  },
+  "optionalDependencies": {
+    "@google-cloud/storage": "^7.7.0"
+  },
+  "devDependencies": {
+    "node-fetch": "^3.3.2"
+  }
+}

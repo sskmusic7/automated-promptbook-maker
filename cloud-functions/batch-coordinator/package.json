@@ -1,0 +1,17 @@
+{
+  "name": "batch-coordinator",
+  "version": "1.0.0",
+  "description": "Batch image generation coordinator",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@google-cloud/storage": "^7.7.0",
+    "@google/generative-ai": "^0.21.0",
+    "node-fetch": "^2.7.0"
+  },
+  "scripts": {
+    "deploy": "gcloud functions deploy batch-coordinator --gen2 --runtime nodejs18 --trigger-http --allow-unauthenticated --entry-point batchCoordinator --timeout 540 --memory 1GB --region us-central1"
+  }
+}

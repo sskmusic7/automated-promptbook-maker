@@ -1,0 +1,19 @@
+{
+  "name": "drip-ripper",
+  "version": "1.0.0",
+  "description": "Vision AI processing for fashion prompt extraction",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0",
+    "@google-cloud/storage": "^7.7.0",
+    "@google/generative-ai": "^0.21.0",
+    "node-fetch": "^2.7.0",
+    "openai": "^4.67.0"
+  },
+  "scripts": {
+    "deploy": "gcloud functions deploy drip-ripper --runtime nodejs18 --trigger-http --allow-unauthenticated --entry-point dripRipper --set-env-vars AI_PROVIDER=gemini"
+  }
+}

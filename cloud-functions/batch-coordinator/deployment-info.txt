@@ -1,0 +1,5 @@
+PROJECT_ID=eminent-century-464801-b0
+BUCKET_NAME=eminent-century-464801-b0-ebook-pipeline
+SERVICE_ACCOUNT_EMAIL=ebook-pipeline-sa@eminent-century-464801-b0.iam.gserviceaccount.com
+DRIP_RIPPER_URL=https://drip-ripper-x2x4tp5wra-uc.a.run.app
+BATCH_COORDINATOR_URL=https://batch-coordinator-x2x4tp5wra-uc.a.run.app

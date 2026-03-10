@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fashion AI Agent - Example</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      border-radius: 8px;
+      padding: 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: #666;
+      margin-bottom: 30px;
+    }
+    .input-section {
+      margin-bottom: 30px;
+    }
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: #333;
+    }
+    input[type="file"] {
+      margin-bottom: 15px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover:not(:disabled) {
+      background: #0056b3;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .result-section {
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 1px solid #eee;
+    }
+    .result-section h3 {
+      color: #333;
+      margin-bottom: 15px;
+    }
+    .prompt-box {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 4px;
+      border-left: 4px solid #007bff;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .image-container {
+      margin-top: 20px;
+    }
+    .image-container img {
+      max-width: 100%;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .loading {
+      color: #007bff;
+      font-style: italic;
+    }
+    .error {
+      color: #dc3545;
+      background: #f8d7da;
+      padding: 15px;
+      border-radius: 4px;
+      border-left: 4px solid #dc3545;
+      margin-top: 20px;
+    }
+    .success {
+      color: #155724;
+      background: #d4edda;
+      padding: 15px;
+      border-radius: 4px;
+      border-left: 4px solid #28a745;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🍌 Fashion AI Agent</h1>
+    <p class="subtitle">Extract fashion prompts from images and generate new fashion images</p>
+    
+    <div class="input-section">
+      <label for="apiKey">Google API Key (for Gemini):</label>
+      <input 
+        type="text" 
+        id="apiKey" 
+        placeholder="Enter your Google API key"
+        value=""
+      />
+      
+      <label for="imageInput">Select an image:</label>
+      <input 
+        type="file" 
+        id="imageInput" 
+        accept="image/*"
+      />
+      
+      <button onclick="processImage()" id="processBtn">Process Image</button>
+    </div>
+    
+    <div id="status"></div>
+    
+    <div class="result-section" id="resultSection" style="display: none;">
+      <h3>Extracted Prompt:</h3>
+      <div class="prompt-box" id="promptResult"></div>
+      
+      <h3>Generated Image:</h3>
+      <div class="image-container" id="imageResult"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { FashionAIAgent } from './browser.js';
+    
+    let agent = null;
+    
+    window.processImage = async function() {
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const fileInput = document.getElementById('imageInput');
+      const file = fileInput.files[0];
+      const statusDiv = document.getElementById('status');
+      const resultSection = document.getElementById('resultSection');
+      const processBtn = document.getElementById('processBtn');
+      
+      // Validation
+      if (!apiKey) {
+        statusDiv.innerHTML = '<div class="error">Please enter your Google API key</div>';
+        return;
+      }
+      
+      if (!file) {
+        statusDiv.innerHTML = '<div class="error">Please select an image file</div>';
+        return;
+      }
+      
+      // Initialize agent
+      if (!agent || agent.imageGenerator.config.googleApiKey !== apiKey) {
+        try {
+          agent = new FashionAIAgent({
+            extractionProvider: 'gemini',
+            generationProvider: 'gemini',
+            googleApiKey: apiKey
+          });
+        } catch (error) {
+          statusDiv.innerHTML = `<div class="error">Error initializing agent: ${error.message}</div>`;
+          return;
+        }
+      }
+      
+      // Process image
+      processBtn.disabled = true;
+      processBtn.textContent = 'Processing...';
+      statusDiv.innerHTML = '<div class="loading">Processing image... This may take a minute.</div>';
+      resultSection.style.display = 'none';
+      
+      try {
+        const result = await agent.processImage(file);
+        
+        // Display results
+        document.getElementById('promptResult').textContent = result.extractedPrompt;
+        
+        const img = document.createElement('img');
+        img.src = result.generatedImage;
+        img.alt = 'Generated fashion image';
+        document.getElementById('imageResult').innerHTML = '';
+        document.getElementById('imageResult').appendChild(img);
+        
+        resultSection.style.display = 'block';
+        statusDiv.innerHTML = '<div class="success">Image processed successfully!</div>';
+      } catch (error) {
+        console.error('Error:', error);
+        statusDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+      } finally {
+        processBtn.disabled = false;
+        processBtn.textContent = 'Process Image';
+      }
+    };
+  </script>
+</body>
+</html>
