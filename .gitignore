@@ -54,3 +54,8 @@ deployment/lifecycle.json
 # User data
 user-data/
 outputs/
+
+# Large demo/manifest files (exceed GitHub limits)
+DEMO PROMPT BOOKS AND MAUNUSCRIPST/*.pdf
+Image_Prompt_Manifest.pdf
+Transcripts/*.md
